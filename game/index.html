@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Courier</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #111; }
+        canvas { display: block; width: 100%; height: 100%; background: #111; }
+        #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; color: white; font-family: sans-serif; }
+        #hud { position: absolute; top: 10px; left: 10px; line-height: 1.4; }
+        #hud div { font-size: 14px; }
+        #hud .label { color: #888; }
+        #hud .value { color: #fff; font-weight: bold; }
+        #prompt { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; max-width: 600px; }
+        #prompt h1 { font-size: 36px; margin-bottom: 20px; color: #ffcc00; }
+        #prompt ul { list-style: none; text-align: left; margin: 20px 0; }
+        #prompt li { margin: 8px 0; }
+        #prompt li::before { content: '→ '; color: #888; }
+        #overlay.hidden { display: none; }
+    </style>
+</head>
+<body>
+    <canvas id="game"></canvas>
+    <div id="overlay">
+        <div id="hud">
+            <div><span class="label">Altitude:</span> <span class="value" id="alt">0</span> m</div>
+            <div><span class="label">Speed:</span> <span class="value" id="spd">0</span> kph</div>
+            <div><span class="label">Heading:</span> <span class="value" id="hdg">0</span>°</div>
+            <div><span class="label">Score:</span> <span class="value" id="score">0</span></div>
+            <div><span class="label">Rings:</span> <span class="value" id="rings">0/0</span></div>
+            <div><span class="label">Time:</span> <span class="value" id="timer">0:00</span></div>
+        </div>
+        <div id="prompt" class="hidden">
+            <h1>SKY COURIER</h1>
+            <p>Flight logistics simulation over the rolling terrain</p>
+            <ul>
+                <li><strong>Arrow Keys / WASD</strong> - Pitch and yaw</li>
+                <li><strong>Shift / W</strong> - Throttle up</li>
+                <li><strong>Ctrl / S</strong> - Throttle down</li>
+                <li><strong>Space</strong> - Pause</li>
+                <li><strong>R</strong> - Restart</li>
+            </ul>
+            <p style="color: #888; margin-top: 20px;">Press any key to start</p>
+        </div>
+        <div id="pause" class="hidden">
+            <h1 style="font-size: 48px; color: #ffcc00; margin-bottom: 30px;">PAUSED</h1>
+            <p style="color: #888;">Press Space or Enter to resume</p>
+        </div>
+        <div id="gameover">
+            <h1 style="font-size: 48px; color: #ff5555; margin-bottom: 30px;">MISSION FAILED</h1>
+            <p style="color: #888;">You crashed!</p>
+            <p><strong>Score: <span id="finalScore">0</span></strong></p>
+            <p style="color: #888;">Press R to restart</p>
+        </div>
+    </div>
+    <script type="module" src="game.js"></script>
+</body>
+</html>
