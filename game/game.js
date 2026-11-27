@@ -16,6 +16,9 @@ let score = 0;
 let ringsHit = 0;
 let ringsMissed = 0;
 let gameTime = 0;
+let combo = 0;
+let lastRingTime = 0;
+let speedLevel = 0;
 let audio = null;
 
 // Flight state
@@ -60,6 +63,9 @@ function resetGame() {
     ringsHit = 0;
     ringsMissed = 0;
     gameTime = 0;
+    combo = 0;
+    lastRingTime = 0;
+    speedLevel = 0;
     state = 'playing';
     rng = seededRandom(1);
     
@@ -110,6 +116,10 @@ function update() {
     frame++;
     gameTime = frame / 60;
     
+    // Difficulty ramp: speed increases every 20 seconds, up to +60%
+    speedLevel = Math.min(15, Math.floor(gameTime / 20));
+    const speedMultiplier = 1 + 0.04 * speedLevel; // 4% per level, capped at 60%
+    
     // Controls
     const up = keys['w'] || keys['ArrowUp'];
     const down = keys['s'] || keys['ArrowDown'];
@@ -148,20 +158,31 @@ function update() {
     
     // Update rings
     for (const ring of rings) {
-        ring.x -= plane.speed * 0.8;
+        ring.x -= plane.speed * 0.8 * speedMultiplier;
         if (!ring.passed && ring.x < plane.x + 50 && ring.x > plane.x - 50) {
             const ringY = 300 - ring.y;
             if (Math.abs(plane.y - ringY) < 40) {
                 ring.hit = true;
                 ring.passed = true;
-                score += 100;
                 ringsHit++;
+                // Combo system: consecutive pickups within 3 seconds
+                const now = frame / 60;
+                if (now - lastRingTime < 3) {
+                    combo++;
+                } else {
+                    combo = 1;
+                }
+                lastRingTime = now;
+                // Score with combo multiplier: base 100 * (1 + 0.1 * combo)
+                const comboScore = Math.floor(100 * (1 + 0.1 * combo));
+                score += comboScore;
                 playBeep(800, 0.1);
             }
         }
         if (ring.x < 50 && !ring.passed) {
             ring.passed = true;
             ringsMissed++;
+            combo = 0; // Reset combo on miss
         }
     }
     
@@ -349,7 +370,9 @@ function drawHUD() {
     document.getElementById('alt').textContent = Math.round(plane.altitude);
     document.getElementById('spd').textContent = Math.round(plane.speed);
     document.getElementById('hdg').textContent = Math.round(plane.heading);
-    document.getElementById('score').textContent = score;
+    const comboText = combo >= 3 ? ` (COMBO x${combo})` : '';
+    const levelText = speedLevel > 0 ? ` SPD Lv ${speedLevel}` : '';
+    document.getElementById('score').textContent = `${score}${comboText}${levelText}`;
     document.getElementById('rings').textContent = `${ringsHit}/${ringsHit + ringsMissed}`;
     document.getElementById('timer').textContent = `${Math.floor(gameTime / 60)}:${String(Math.floor(gameTime % 60)).padStart(2, '0')}`;
 }
@@ -453,6 +476,9 @@ function drawShot(mode) {
         rings = [];
         gameTime = 180;
         frame = 10800;
+        combo = 0;
+        lastRingTime = 0;
+        speedLevel = 0;
         
         planTerrain();
         generateRings();
